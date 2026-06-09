@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wazuh Rule Generator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">W</span>
+          <div>
+            <h1>Wazuh Rule Generator</h1>
+            <p>Build local_rules.xml entries visually</p>
+          </div>
+        </div>
+
+        <nav class="template-list" aria-label="Rule templates">
+          <button class="template-btn active" data-template="auth-failure">Auth failure</button>
+          <button class="template-btn" data-template="privilege-change">Privilege change</button>
+          <button class="template-btn" data-template="web-attack">Web attack</button>
+          <button class="template-btn" data-template="malware-alert">Malware alert</button>
+          <button class="template-btn" data-template="blank">Blank rule</button>
+        </nav>
+
+        <div class="sidebar-panel">
+          <h2>Rule Quality</h2>
+          <div id="score" class="score">0%</div>
+          <p id="scoreText">Complete required fields to generate a usable rule.</p>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <section class="topbar">
+          <div>
+            <h2>Rule Builder</h2>
+            <p>Configure the rule, add matching nodes, then copy the generated XML.</p>
+          </div>
+          <div class="actions">
+            <button id="resetBtn" class="icon-btn" title="Reset rule" aria-label="Reset rule">↻</button>
+            <button id="importBtn" class="secondary">Import JSON</button>
+            <button id="exportBtn" class="secondary">Export JSON</button>
+            <button id="downloadBtn" class="primary">Download XML</button>
+          </div>
+        </section>
+
+        <section class="grid">
+          <form id="ruleForm" class="panel form-panel">
+            <div class="section-heading">
+              <h3>Metadata</h3>
+              <span>Required rule identity</span>
+            </div>
+
+            <div class="form-grid">
+              <label>
+                Rule ID
+                <input id="ruleId" type="number" min="100000" max="999999" required />
+              </label>
+              <label>
+                Level
+                <input id="level" type="number" min="0" max="16" required />
+              </label>
+              <label>
+                Frequency
+                <input id="frequency" type="number" min="0" placeholder="Optional" />
+              </label>
+              <label>
+                Timeframe
+                <input id="timeframe" type="number" min="0" placeholder="Seconds" />
+              </label>
+            </div>
+
+            <label>
+              Description
+              <input id="description" type="text" placeholder="Possible brute force login attempt" required />
+            </label>
+
+            <label>
+              Groups
+              <input id="groups" type="text" placeholder="authentication_failed,pci_dss_10.2.4" />
+            </label>
+
+            <div class="section-heading">
+              <h3>Parent Matching</h3>
+              <span>Decoder, parent rules, or groups</span>
+            </div>
+
+            <div class="form-grid">
+              <label>
+                Decoded As
+                <input id="decodedAs" type="text" placeholder="json, syslog, sshd" />
+              </label>
+              <label>
+                If SID
+                <input id="ifSid" type="text" placeholder="5716" />
+              </label>
+              <label>
+                If Group
+                <input id="ifGroup" type="text" placeholder="authentication_failed" />
+              </label>
+              <label>
+                If Matched SID
+                <input id="ifMatchedSid" type="text" placeholder="100200" />
+              </label>
+            </div>
+
+            <div class="section-heading">
+              <h3>Rule Behavior</h3>
+              <span>Optional output and classification</span>
+            </div>
+
+            <div class="form-grid">
+              <label>
+                Same Source IP
+                <select id="sameSourceIp">
+                  <option value="">Disabled</option>
+                  <option value="yes">Enabled</option>
+                </select>
+              </label>
+              <label>
+                Ignore After Match
+                <input id="ignore" type="number" min="0" placeholder="Seconds" />
+              </label>
+              <label>
+                MITRE IDs
+                <input id="mitre" type="text" placeholder="T1110,T1078" />
+              </label>
+              <label>
+                Options
+                <input id="options" type="text" placeholder="no_full_log" />
+              </label>
+            </div>
+          </form>
+
+          <section class="panel node-panel">
+            <div class="section-heading">
+              <h3>Match Nodes</h3>
+              <span>Field, regex, and list conditions</span>
+            </div>
+
+            <div class="sample-box">
+              <label>
+                Sample Log
+                <textarea id="sampleLog" rows="5" placeholder='{"event":{"action":"login_failed"},"srcip":"10.0.0.5","user":"admin"}'></textarea>
+              </label>
+              <div class="node-toolbar">
+                <button id="analyzeBtn" class="primary" type="button">Analyze Log</button>
+                <button id="clearNodesBtn" class="secondary" type="button">Clear Nodes</button>
+              </div>
+            </div>
+
+            <div class="node-toolbar">
+              <button id="addFieldBtn" class="secondary">+ Field</button>
+              <button id="addRegexBtn" class="secondary">+ Regex</button>
+              <button id="addListBtn" class="secondary">+ CDB List</button>
+            </div>
+
+            <div id="nodes" class="nodes" aria-live="polite"></div>
+          </section>
+
+          <section class="panel output-panel">
+            <div class="section-heading">
+              <h3>Generated XML</h3>
+              <span id="statusText">Waiting for input</span>
+            </div>
+
+            <div id="warnings" class="warnings"></div>
+            <pre><code id="xmlOutput"></code></pre>
+
+            <div class="output-actions">
+              <button id="copyBtn" class="primary">Copy XML</button>
+              <button id="wrapGroupBtn" class="secondary">Wrap In Group</button>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <input id="fileInput" type="file" accept="application/json,.json" hidden />
+    <script src="app.js"></script>
+  </body>
+</html>
